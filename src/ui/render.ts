@@ -7,6 +7,7 @@ import {
 } from '../domain/catalog';
 import { PLATFORM_META, type Copy, type Photo, type Title } from '../domain/types';
 import { resolveMediaUrl } from '../routing/hashRoute';
+import { getThemeDefinition, THEMES, type ThemeId } from '../theme/themes';
 import { createFallbackCover } from './fallbackCover';
 
 export interface MuseumUiState extends CatalogFilter {
@@ -14,6 +15,8 @@ export interface MuseumUiState extends CatalogFilter {
   selectedCopyBySlug: Record<string, string>;
   selectedPhotoByCopy: Record<string, number>;
   flippedBySlug: Record<string, boolean>;
+  activeTheme: ThemeId;
+  themeMenuOpen: boolean;
 }
 
 function escapeHtml(value: string): string {
@@ -72,7 +75,9 @@ export function renderMuseum(titles: readonly Title[], state: MuseumUiState): st
             </div>
           </div>
 
-          <label>
+          ${renderThemePicker(state.activeTheme, state.themeMenuOpen)}
+
+          <label class="search-wrap">
             <span class="sr-only">Search games</span>
             <input
               type="search"
@@ -208,6 +213,58 @@ export function renderMuseum(titles: readonly Title[], state: MuseumUiState): st
       </main>
 
       ${selectedTitle ? renderDetailOverlay(selectedTitle, state) : ''}
+    </div>
+  `;
+}
+
+function renderThemePicker(activeTheme: ThemeId, isOpen: boolean): string {
+  const active = getThemeDefinition(activeTheme);
+  return `
+    <div class="theme-picker" data-theme-picker="true">
+      <button
+        type="button"
+        class="theme-trigger"
+        aria-haspopup="listbox"
+        aria-expanded="${isOpen}"
+        aria-label="Theme: ${escapeHtml(active.name)}"
+        data-action="toggle-theme-menu"
+      >
+        <span class="theme-swatches" aria-hidden="true">
+          ${active.swatches.map((color) => `<span style="background:${color}"></span>`).join('')}
+        </span>
+        <span>${escapeHtml(active.shortName)}</span>
+        <span class="theme-chevron" aria-hidden="true">${isOpen ? '▴' : '▾'}</span>
+      </button>
+
+      ${
+        isOpen
+          ? `
+        <div class="theme-popover" role="listbox" aria-label="Choose theme">
+          ${THEMES.map((theme) => {
+            const isSelected = theme.id === activeTheme;
+            return `
+              <button
+                type="button"
+                role="option"
+                aria-selected="${isSelected}"
+                class="theme-option ${isSelected ? 'is-active' : ''}"
+                data-action="select-theme"
+                data-value="${theme.id}"
+              >
+                <span class="theme-swatches" aria-hidden="true">
+                  ${theme.swatches.map((color) => `<span style="background:${color}"></span>`).join('')}
+                </span>
+                <span class="theme-option-copy">
+                  <span class="theme-option-name">${escapeHtml(theme.name)}</span>
+                  <span class="theme-option-tagline">${escapeHtml(theme.tagline)}</span>
+                </span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `
+          : ''
+      }
     </div>
   `;
 }

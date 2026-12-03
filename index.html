@@ -4,6 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f1e6" />
+    <script>
+      (function () {
+        var colors = {
+          'daylight-shelf': '#f6f1e6',
+          'c64-blue': '#171d4d',
+          'synth-twilight': '#19122e',
+        };
+        var q = new URLSearchParams(location.search).get('theme');
+        var saved = null;
+        try {
+          saved = localStorage.getItem('retro-vibes-theme');
+        } catch (e) {}
+        var t = colors[q] ? q : colors[saved] ? saved : 'daylight-shelf';
+        document.documentElement.dataset.theme = t;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = colors[t];
+      })();
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"

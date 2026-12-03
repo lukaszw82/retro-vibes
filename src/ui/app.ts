@@ -1,5 +1,6 @@
 import type { Ownership, Platform, Title } from '../domain/types';
 import { formatTitleHash, parseTitleHash } from '../routing/hashRoute';
+import { applyTheme, isThemeId, loadInitialTheme } from '../theme/themes';
 import { renderMuseum, type MuseumUiState } from './render';
 
 interface HistoryState {
@@ -8,6 +9,9 @@ interface HistoryState {
 }
 
 export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): void {
+  const initialTheme = loadInitialTheme();
+  applyTheme(initialTheme, false);
+
   const state: MuseumUiState = {
     platform: 'ALL',
     ownership: 'ALL',
@@ -16,6 +20,8 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
     selectedCopyBySlug: {},
     selectedPhotoByCopy: {},
     flippedBySlug: {},
+    activeTheme: initialTheme,
+    themeMenuOpen: false,
   };
 
   function syncBodyLock(): void {
@@ -127,6 +133,29 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
         }
         break;
       }
+      case 'toggle-theme-menu':
+        state.themeMenuOpen = !state.themeMenuOpen;
+        render();
+        break;
+      case 'select-theme': {
+        const value = actionEl.dataset.value;
+        if (isThemeId(value)) {
+          state.activeTheme = value;
+          state.themeMenuOpen = false;
+          applyTheme(value, true);
+          render();
+        }
+        break;
+      }
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!state.themeMenuOpen) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest('[data-theme-picker="true"]')) {
+      state.themeMenuOpen = false;
+      render();
     }
   });
 
@@ -144,8 +173,15 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
   });
 
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && state.selectedSlug) {
-      closeToShelf();
+    if (event.key === 'Escape') {
+      if (state.themeMenuOpen) {
+        state.themeMenuOpen = false;
+        render();
+        return;
+      }
+      if (state.selectedSlug) {
+        closeToShelf();
+      }
     }
   });
 

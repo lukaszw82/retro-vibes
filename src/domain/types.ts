@@ -45,6 +45,7 @@ export const PRIORITY_PLATFORMS: readonly Platform[] = [
   'Nintendo Switch',
   'PlayStation 5',
   'PlayStation 4',
+  'PlayStation 3',
 ];
 
 export const PLATFORM_META: Record<Platform, PlatformMeta> = {

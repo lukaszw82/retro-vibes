@@ -92,7 +92,7 @@ describe('resolveActiveCopy', () => {
 });
 
 describe('getOwnedPlatforms and getCollectionStats', () => {
-  it('lists priority platforms (Switch 2, Switch, PS5, PS4) first, then the rest alphabetically', () => {
+  it('lists priority platforms (Switch 2, Switch, PS5, PS4, PS3) first, then the rest alphabetically', () => {
     const orderedFixture: Title[] = [
       ...FIXTURE_TITLES,
       {
@@ -117,8 +117,8 @@ describe('getOwnedPlatforms and getCollectionStats', () => {
       'Nintendo Switch',
       'PlayStation 5',
       'PlayStation 4',
-      'Commodore 64',
       'PlayStation 3',
+      'Commodore 64',
       'Xbox',
     ]);
   });

@@ -849,13 +849,18 @@ img {
   .detail-backdrop {
     background: var(--bg-backdrop);
     backdrop-filter: blur(5px);
-    display: grid;
-    place-items: center;
-    padding: 28px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 22px;
+    overflow: hidden;
   }
 
   .detail-dialog {
+    display: flex;
+    flex-direction: column;
     min-height: auto;
+    max-height: calc(100dvh - 40px);
     max-width: 1020px;
     border-radius: 16px;
     overflow: hidden;
@@ -865,10 +870,16 @@ img {
   }
 
   .detail-topbar {
+    position: static;
+    flex-shrink: 0;
     padding: 10px 18px;
   }
 
   .detail-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 24px;
   }
 
@@ -907,5 +918,36 @@ img {
 
   .detail-card.is-flipped .detail-info {
     order: -1;
+  }
+}
+
+@media (min-width: 720px) and (max-height: 540px) {
+  .detail-backdrop {
+    padding: 0;
+    background: var(--bg-surface);
+    backdrop-filter: none;
+  }
+
+  .detail-dialog {
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .detail-topbar {
+    padding: 8px calc(16px + env(safe-area-inset-right, 0px)) 8px
+      calc(16px + env(safe-area-inset-left, 0px));
+  }
+
+  .detail-card {
+    padding: 14px calc(16px + env(safe-area-inset-right, 0px))
+      calc(20px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  }
+
+  .detail-title {
+    font-size: 24px;
   }
 }

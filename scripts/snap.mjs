@@ -18,6 +18,13 @@ const query = rawQuery ? (rawQuery.startsWith('?') ? rawQuery : `?${rawQuery}`) 
 const CAPTURES = [
   { name: 'mobile-shelf', width: 393, height: 852, scale: 2, hash: '' },
   { name: 'mobile-detail', width: 393, height: 852, scale: 2, hash: `#title/${detailSlug}` },
+  {
+    name: 'mobile-landscape-detail',
+    width: 852,
+    height: 393,
+    scale: 2,
+    hash: `#title/${detailSlug}`,
+  },
   { name: 'desktop-shelf', width: 1440, height: 900, scale: 1, hash: '' },
   { name: 'desktop-detail', width: 1440, height: 900, scale: 1, hash: `#title/${detailSlug}` },
 ];
@@ -65,17 +72,40 @@ try {
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts?.ready);
 
-    const checks = await page.evaluate(() => {
+    const checks = await page.evaluate((expectDetail) => {
       const doc = document.documentElement;
       const overflowPx = Math.max(0, doc.scrollWidth - doc.clientWidth);
-      const imgs = Array.from(document.querySelectorAll('img')).filter(
-        (img) => img.offsetParent !== null
-      );
+      const imgs = Array.from(document.querySelectorAll('img')).filter((img) => {
+        if (img.offsetParent === null) return false;
+        if (img.loading === 'lazy') {
+          const rect = img.getBoundingClientRect();
+          if (rect.top > window.innerHeight || rect.bottom < 0) return false;
+        }
+        return true;
+      });
       const brokenImgs = imgs
         .filter((img) => !img.complete || img.naturalWidth === 0)
         .map((img) => img.getAttribute('src') ?? '(missing src)');
-      return { overflowPx, visibleImgCount: imgs.length, brokenImgs };
-    });
+
+      let backButtonHidden = false;
+      if (expectDetail) {
+        const backBtn = document.querySelector('.back-btn');
+        if (!backBtn) {
+          backButtonHidden = true;
+        } else {
+          const rect = backBtn.getBoundingClientRect();
+          backButtonHidden =
+            rect.width === 0 ||
+            rect.height === 0 ||
+            rect.top < 0 ||
+            rect.bottom > window.innerHeight ||
+            rect.left < 0 ||
+            rect.right > window.innerWidth;
+        }
+      }
+
+      return { overflowPx, visibleImgCount: imgs.length, brokenImgs, backButtonHidden };
+    }, Boolean(cap.hash));
 
     const filePath = join(outDir, `${cap.name}.png`);
     await page.screenshot({ path: filePath, fullPage: false });
@@ -84,6 +114,7 @@ try {
     const issues = [];
     if (checks.overflowPx > 0) issues.push(`horizontal overflow ${checks.overflowPx}px`);
     if (checks.brokenImgs.length > 0) issues.push(`broken images: ${checks.brokenImgs.join(', ')}`);
+    if (checks.backButtonHidden) issues.push('back button is not visible inside viewport');
     if (errors.length > 0) issues.push(errors.join('; '));
 
     const status = issues.length === 0 ? 'OK' : `FAIL (${issues.join(' | ')})`;

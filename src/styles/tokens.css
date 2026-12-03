@@ -1,0 +1,43 @@
+/* Theme tokens isolated behind [data-theme] so alternative retro themes can be added without changing app logic. */
+
+:root,
+[data-theme='daylight-shelf'] {
+  --font-display: 'Chakra Petch', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --bg-canvas: #ebe4d5;
+  --bg-surface: #fffdf8;
+  --bg-surface-muted: #f6f1e6;
+  --bg-surface-subtle: #f5efe2;
+  --bg-wing-bar: #e2d9c8;
+  --bg-rack: #e2d8c5;
+  --bg-toggle-track: #cfc4b0;
+
+  --ink-primary: #1f1b16;
+  --ink-secondary: #3a332a;
+  --ink-muted: #6b6154;
+  --ink-subtle: #7c7162;
+  --ink-inverse: #fffdf8;
+  --ink-inverse-accent: #fcbf49;
+
+  --border-strong: #231f1a;
+  --border-default: #cfc4b0;
+  --border-soft: #c5b8a0;
+  --border-shadow: #bfb29b;
+  --frame-shadow: #d4c8b2;
+
+  --accent-warm: #f77f00;
+  --accent-physical: #15803d;
+  --accent-physical-border: #16a34a;
+  --accent-physical-bg: #ecfdf5;
+  --accent-digital: #b45309;
+  --accent-digital-border: #d97706;
+  --accent-digital-bg: #fffbeb;
+
+  --stripe-1: #e63946;
+  --stripe-2: #f77f00;
+  --stripe-3: #fcbf49;
+  --stripe-4: #2a9d8f;
+  --stripe-5: #2563eb;
+}

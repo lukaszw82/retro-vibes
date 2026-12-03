@@ -10,10 +10,19 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "snap": "node scripts/snap.mjs"
+    "format": "prettier --ignore-unknown --write .",
+    "format:check": "prettier --ignore-unknown --check .",
+    "check:lockfile": "node scripts/check-lockfile.mjs",
+    "check": "npm run check:lockfile && npm run format:check && npm run typecheck && npm test && npm run build",
+    "snap": "node scripts/snap.mjs",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@types/node": "22.20.7",
+    "husky": "9.1.7",
+    "lint-staged": "16.4.0",
     "playwright-core": "1.65.1",
+    "prettier": "3.10.1",
     "typescript": "5.8.3",
     "vite": "8.3.8",
     "vitest": "5.1.2"

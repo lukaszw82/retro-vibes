@@ -76,7 +76,11 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
     if (!actionEl) return;
 
     const action = actionEl.dataset.action;
-    if (action === 'go-back' && target.closest('[data-stop-propagation="true"]') && actionEl !== target) {
+    if (
+      action === 'go-back' &&
+      target.closest('[data-stop-propagation="true"]') &&
+      actionEl !== target
+    ) {
       return;
     }
 

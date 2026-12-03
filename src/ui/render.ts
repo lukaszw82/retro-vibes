@@ -55,7 +55,7 @@ export function renderMuseum(titles: readonly Title[], state: MuseumUiState): st
   const filtered = filterTitles(titles, state);
 
   const selectedTitle = state.selectedSlug
-    ? titles.find((t) => t.slug === state.selectedSlug) ?? null
+    ? (titles.find((t) => t.slug === state.selectedSlug) ?? null)
     : null;
 
   return `

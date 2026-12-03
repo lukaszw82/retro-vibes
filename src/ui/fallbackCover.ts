@@ -41,7 +41,9 @@ export function createFallbackCover(options: CoverArtOptions): string {
   const kind = options.kind ?? 'box';
   const subtitle =
     options.subtitle ??
-    (options.ownership === 'physical' ? `${plat.shortName} Physical Copy` : `${plat.shortName} Digital License`);
+    (options.ownership === 'physical'
+      ? `${plat.shortName} Physical Copy`
+      : `${plat.shortName} Digital License`);
   const lines = wrapLines(options.title.toUpperCase());
 
   const titleSvg = lines

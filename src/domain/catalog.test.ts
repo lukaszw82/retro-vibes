@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Title } from './types';
-import {
-  filterTitles,
-  getCollectionStats,
-  getOwnedPlatforms,
-  resolveActiveCopy,
-} from './catalog';
+import { filterTitles, getCollectionStats, getOwnedPlatforms, resolveActiveCopy } from './catalog';
 
 const FIXTURE_TITLES: Title[] = [
   {
@@ -138,4 +133,3 @@ describe('getOwnedPlatforms and getCollectionStats', () => {
     });
   });
 });
-

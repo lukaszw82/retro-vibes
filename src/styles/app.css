@@ -97,11 +97,21 @@ img {
   flex: 1;
 }
 
-.retro-stripe span:nth-child(1) { background: var(--stripe-1); }
-.retro-stripe span:nth-child(2) { background: var(--stripe-2); }
-.retro-stripe span:nth-child(3) { background: var(--stripe-3); }
-.retro-stripe span:nth-child(4) { background: var(--stripe-4); }
-.retro-stripe span:nth-child(5) { background: var(--stripe-5); }
+.retro-stripe span:nth-child(1) {
+  background: var(--stripe-1);
+}
+.retro-stripe span:nth-child(2) {
+  background: var(--stripe-2);
+}
+.retro-stripe span:nth-child(3) {
+  background: var(--stripe-3);
+}
+.retro-stripe span:nth-child(4) {
+  background: var(--stripe-4);
+}
+.retro-stripe span:nth-child(5) {
+  background: var(--stripe-5);
+}
 
 .brand-title {
   margin: 0;
@@ -275,7 +285,9 @@ img {
   text-align: left;
   cursor: pointer;
   box-shadow: 0 1px 0 var(--border-shadow);
-  transition: transform 120ms ease, border-color 120ms ease;
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease;
 }
 
 .shelf-item:active {
@@ -647,7 +659,9 @@ img {
     border-left: 1.5px solid var(--border-soft);
     border-top: 5px solid var(--plat-accent, var(--stripe-5));
     box-shadow: 0 3px 0 var(--border-shadow);
-    transition: transform 130ms ease, box-shadow 130ms ease;
+    transition:
+      transform 130ms ease,
+      box-shadow 130ms ease;
   }
 
   .shelf-item:hover {

@@ -5,7 +5,7 @@ A personal static museum showcasing a private video game collection—centered o
 ## Language
 
 **Title**:
-A video game as a creative work (for example, *The Witcher 3: Wild Hunt*), grouping all owned copies across platforms and formats.
+A video game as a creative work (for example, _The Witcher 3: Wild Hunt_), grouping all owned copies across platforms and formats.
 _Avoid_: Entry, exhibit, item
 
 **Copy**:

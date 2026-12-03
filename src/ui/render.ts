@@ -55,13 +55,11 @@ export function renderMuseum(titles: readonly Title[], state: MuseumUiState): st
   const filtered = filterTitles(titles, state);
 
   const selectedTitle = state.selectedSlug
-    ? filtered.find((t) => t.slug === state.selectedSlug) ?? null
+    ? titles.find((t) => t.slug === state.selectedSlug) ?? null
     : null;
-  const desktopSpotlight = selectedTitle ?? filtered[0] ?? null;
-  const hasSelection = Boolean(selectedTitle);
 
   return `
-    <div class="museum-shell ${hasSelection ? 'has-selection' : ''}">
+    <div class="museum-shell ${selectedTitle ? 'has-selection' : ''}">
       <header class="museum-header">
         <div class="header-inner">
           <div class="brand-block">
@@ -87,128 +85,134 @@ export function renderMuseum(titles: readonly Title[], state: MuseumUiState): st
         </div>
 
         <div class="wing-bar">
-          <div class="wing-scroll" role="tablist" aria-label="Platforms">
-            <button
-              type="button"
-              role="tab"
-              aria-selected="${state.platform === 'ALL'}"
-              class="wing-chip ${state.platform === 'ALL' ? 'is-active' : ''}"
-              data-action="set-platform"
-              data-value="ALL"
-            >
-              All <em>${stats.totalTitles}</em>
-            </button>
-            ${platforms
-              .map((platform) => {
-                const meta = PLATFORM_META[platform];
-                const count = stats.titlesByPlatform[platform] ?? 0;
-                return `
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="${state.platform === platform}"
-                    class="wing-chip ${state.platform === platform ? 'is-active' : ''}"
-                    style="--plat-accent: ${meta.accent}"
-                    data-action="set-platform"
-                    data-value="${escapeHtml(platform)}"
-                  >
-                    <i class="wing-dot"></i>${escapeHtml(meta.shortName)} <em>${count}</em>
-                  </button>
-                `;
-              })
-              .join('')}
-          </div>
-
-          <div class="ownership-row">
-            <div class="ownership-group" role="group" aria-label="Ownership filter">
-              ${(['ALL', 'physical', 'digital'] as const)
-                .map(
-                  (ownership) => `
-                <button
-                  type="button"
-                  class="ownership-btn ${state.ownership === ownership ? 'is-active' : ''}"
-                  data-action="set-ownership"
-                  data-value="${ownership}"
-                >
-                  ${ownership === 'ALL' ? 'All Formats' : ownership === 'physical' ? '● Physical' : '◇ Digital'}
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-            <span class="shown-count">${filtered.length} shown</span>
-          </div>
-        </div>
-      </header>
-
-      <div class="museum-body">
-        <aside class="shelf-pane" aria-label="Game shelf">
-          <div class="shelf-header">
-            <span>MY SHELF</span>
-            <span class="shelf-hint">Solid = Physical · Dashed = Digital</span>
-          </div>
-
-          ${
-            filtered.length === 0
-              ? `<div class="empty-state">No titles match this filter.</div>`
-              : `
-            <div class="spine-list">
-              ${filtered
-                .map((title) => {
-                  const activeCopy = resolveActiveCopy(title, {
-                    selectedCopyId: state.selectedCopyBySlug[title.slug],
-                    platform: state.platform,
-                    ownership: state.ownership,
-                  });
-                  const meta = PLATFORM_META[activeCopy.platform];
-                  const cover = resolveCopyPhotos(title, activeCopy)[0];
-                  const isSelected = desktopSpotlight?.slug === title.slug;
-                  const hasPhysical = title.copies.some((copy) => copy.ownership === 'physical');
+          <div class="wing-bar-inner">
+            <div class="wing-scroll" role="tablist" aria-label="Platforms">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="${state.platform === 'ALL'}"
+                class="wing-chip ${state.platform === 'ALL' ? 'is-active' : ''}"
+                data-action="set-platform"
+                data-value="ALL"
+              >
+                All <em>${stats.totalTitles}</em>
+              </button>
+              ${platforms
+                .map((platform) => {
+                  const meta = PLATFORM_META[platform];
+                  const count = stats.titlesByPlatform[platform] ?? 0;
                   return `
                     <button
                       type="button"
-                      class="spine-card ${isSelected ? 'is-selected' : ''} ${hasPhysical ? 'is-physical' : 'is-digital-only'}"
+                      role="tab"
+                      aria-selected="${state.platform === platform}"
+                      class="wing-chip ${state.platform === platform ? 'is-active' : ''}"
                       style="--plat-accent: ${meta.accent}"
-                      data-action="open-title"
-                      data-slug="${escapeHtml(title.slug)}"
+                      data-action="set-platform"
+                      data-value="${escapeHtml(platform)}"
                     >
-                      <span class="spine-thumb">
-                        <img src="${cover.src}" alt="" loading="lazy" />
-                      </span>
-                      <span class="spine-info">
-                        <strong>${escapeHtml(title.name)}</strong>
-                        <span class="spine-badges">
-                          ${title.copies
-                            .map((copy) => {
-                              const cm = PLATFORM_META[copy.platform];
-                              return `<i class="copy-badge copy-badge-${copy.ownership}" style="--plat-accent:${cm.accent}">${escapeHtml(cm.shortName)} · ${copy.ownership === 'physical' ? 'PHYS' : 'DIGI'}</i>`;
-                            })
-                            .join('')}
-                        </span>
-                      </span>
-                      <span class="spine-chevron" aria-hidden="true">›</span>
+                      <i class="wing-dot"></i>${escapeHtml(meta.shortName)} <em>${count}</em>
                     </button>
                   `;
                 })
                 .join('')}
             </div>
-          `
-          }
-        </aside>
 
-        <main class="detail-pane" aria-label="Title details">
-          ${
-            desktopSpotlight
-              ? renderTitleDetail(desktopSpotlight, state)
-              : `<div class="empty-state">Select a title from the shelf to inspect it.</div>`
-          }
-        </main>
-      </div>
+            <div class="ownership-row">
+              <div class="ownership-group" role="group" aria-label="Ownership filter">
+                ${(['ALL', 'physical', 'digital'] as const)
+                  .map(
+                    (ownership) => `
+                  <button
+                    type="button"
+                    class="ownership-btn ${state.ownership === ownership ? 'is-active' : ''}"
+                    data-action="set-ownership"
+                    data-value="${ownership}"
+                  >
+                    ${ownership === 'ALL' ? 'All Formats' : ownership === 'physical' ? '● Physical' : '◇ Digital'}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+              <span class="shown-count">${filtered.length} shown</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="museum-main" aria-label="Game collection">
+        <div class="collection-meta">
+          <span>MY SHELF (${filtered.length})</span>
+          <span class="collection-hint">Solid = Physical · Dashed = Digital</span>
+        </div>
+
+        ${
+          filtered.length === 0
+            ? `<div class="empty-state">No titles match this filter.</div>`
+            : `
+          <div class="collection-grid">
+            ${filtered
+              .map((title) => {
+                const activeCopy = resolveActiveCopy(title, {
+                  selectedCopyId: state.selectedCopyBySlug[title.slug],
+                  platform: state.platform,
+                  ownership: state.ownership,
+                });
+                const meta = PLATFORM_META[activeCopy.platform];
+                const cover = resolveCopyPhotos(title, activeCopy)[0];
+                const hasPhysical = title.copies.some((copy) => copy.ownership === 'physical');
+                const compactCopyLine = title.copies
+                  .map(
+                    (copy) =>
+                      `${escapeHtml(PLATFORM_META[copy.platform].shortName)} ${copy.ownership === 'physical' ? '●' : '◇'}`
+                  )
+                  .join(' · ');
+
+                return `
+                  <button
+                    type="button"
+                    class="shelf-item ${hasPhysical ? 'is-physical' : 'is-digital-only'}"
+                    style="--plat-accent: ${meta.accent}"
+                    data-action="open-title"
+                    data-slug="${escapeHtml(title.slug)}"
+                  >
+                    <div class="item-cover">
+                      <img src="${cover.src}" alt="${escapeHtml(title.name)}" loading="lazy" />
+                      ${title.releaseYear ? `<span class="item-cover-year">${title.releaseYear}</span>` : ''}
+                    </div>
+
+                    <div class="item-body">
+                      <div class="item-row-main">
+                        <strong class="item-title">${escapeHtml(title.name)}</strong>
+                        <span class="item-compact-copies">${compactCopyLine}</span>
+                      </div>
+                      ${title.releaseYear ? `<span class="item-compact-year">${title.releaseYear}</span>` : ''}
+
+                      <div class="item-badges">
+                        ${title.copies
+                          .map((copy) => {
+                            const cm = PLATFORM_META[copy.platform];
+                            return `<i class="copy-badge copy-badge-${copy.ownership}" style="--plat-accent:${cm.accent}">${escapeHtml(cm.shortName)} · ${copy.ownership === 'physical' ? 'PHYS' : 'DIGI'}</i>`;
+                          })
+                          .join('')}
+                      </div>
+                    </div>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `
+        }
+      </main>
+
+      ${selectedTitle ? renderDetailOverlay(selectedTitle, state) : ''}
     </div>
   `;
 }
 
-function renderTitleDetail(title: Title, state: MuseumUiState): string {
+function renderDetailOverlay(title: Title, state: MuseumUiState): string {
   const activeCopy = resolveActiveCopy(title, {
     selectedCopyId: state.selectedCopyBySlug[title.slug],
     platform: state.platform,
@@ -221,121 +225,131 @@ function renderTitleDetail(title: Title, state: MuseumUiState): string {
   const isFlipped = Boolean(state.flippedBySlug[title.slug]);
 
   return `
-    <div class="detail-mobile-nav">
-      <button type="button" class="back-btn" data-action="go-back">
-        ← Back
-      </button>
-      <span class="detail-mobile-meta">
-        ${escapeHtml(meta.shortName)}${title.releaseYear ? ` · ${title.releaseYear}` : ''}
-      </span>
-    </div>
-
-    <article class="detail-card ${isFlipped ? 'is-flipped' : ''}">
-      <div class="detail-top">
-        <div>
-          <span class="detail-eyebrow">#title/${escapeHtml(title.slug)}${title.releaseYear ? ` · ${title.releaseYear}` : ''}</span>
-          <h2 class="detail-title">${escapeHtml(title.name)}</h2>
+    <div class="detail-backdrop" data-action="go-back">
+      <div
+        class="detail-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="${escapeHtml(title.name)}"
+        data-stop-propagation="true"
+      >
+        <div class="detail-topbar">
+          <button type="button" class="back-btn" data-action="go-back">
+            ← Back
+          </button>
+          <span class="detail-topbar-meta">
+            ${escapeHtml(meta.shortName)}${title.releaseYear ? ` · ${title.releaseYear}` : ''}
+          </span>
         </div>
 
-        <button
-          type="button"
-          class="layout-flip-btn"
-          data-action="flip-layout"
-          data-slug="${escapeHtml(title.slug)}"
-        >
-          ⇄ ${isFlipped ? 'Text Left' : 'Photo Left'}
-        </button>
-      </div>
+        <article class="detail-card ${isFlipped ? 'is-flipped' : ''}">
+          <div class="detail-top">
+            <div>
+              <span class="detail-eyebrow">#title/${escapeHtml(title.slug)}${title.releaseYear ? ` · ${title.releaseYear}` : ''}</span>
+              <h2 class="detail-title">${escapeHtml(title.name)}</h2>
+            </div>
 
-      <div class="copy-tabs" role="tablist" aria-label="Owned copies">
-        ${title.copies
-          .map((copy) => {
-            const m = PLATFORM_META[copy.platform];
-            return `
-              <button
-                type="button"
-                role="tab"
-                aria-selected="${copy.id === activeCopy.id}"
-                class="copy-tab ${copy.id === activeCopy.id ? 'is-active' : ''}"
-                style="--plat-accent: ${m.accent}"
-                data-action="select-copy"
-                data-slug="${escapeHtml(title.slug)}"
-                data-copy-id="${escapeHtml(copy.id)}"
-              >
-                <strong>${escapeHtml(copy.platform)}</strong>
-                <span>${copy.ownership === 'physical' ? 'PHYSICAL COPY' : 'DIGITAL LICENSE'}</span>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-
-      <div class="detail-split">
-        <div class="detail-media">
-          <div class="photo-frame">
-            <img src="${activePhoto.src}" alt="${escapeHtml(activePhoto.caption ?? title.name)}" />
+            <button
+              type="button"
+              class="layout-flip-btn"
+              data-action="flip-layout"
+              data-slug="${escapeHtml(title.slug)}"
+            >
+              ⇄ ${isFlipped ? 'Text Left' : 'Photo Left'}
+            </button>
           </div>
-          ${
-            activePhoto.caption
-              ? `<p class="photo-caption">${escapeHtml(activePhoto.caption)}</p>`
-              : ''
-          }
-          ${
-            photos.length > 1
-              ? `
-            <div class="photo-thumbs">
-              ${photos
-                .map(
-                  (photo, index) => `
-                <button
-                  type="button"
-                  class="photo-thumb ${index === photoIndex ? 'is-active' : ''}"
-                  data-action="select-photo"
-                  data-copy-id="${escapeHtml(activeCopy.id)}"
-                  data-index="${index}"
-                >
-                  <img src="${photo.src}" alt="${escapeHtml(photo.caption ?? `Photo ${index + 1}`)}" />
-                </button>
+
+          <div class="copy-tabs" role="tablist" aria-label="Owned copies">
+            ${title.copies
+              .map((copy) => {
+                const m = PLATFORM_META[copy.platform];
+                return `
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="${copy.id === activeCopy.id}"
+                    class="copy-tab ${copy.id === activeCopy.id ? 'is-active' : ''}"
+                    style="--plat-accent: ${m.accent}"
+                    data-action="select-copy"
+                    data-slug="${escapeHtml(title.slug)}"
+                    data-copy-id="${escapeHtml(copy.id)}"
+                  >
+                    <strong>${escapeHtml(copy.platform)}</strong>
+                    <span>${copy.ownership === 'physical' ? 'PHYSICAL COPY' : 'DIGITAL LICENSE'}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <div class="detail-split">
+            <div class="detail-media">
+              <div class="photo-frame">
+                <img src="${activePhoto.src}" alt="${escapeHtml(activePhoto.caption ?? title.name)}" />
+              </div>
+              ${
+                activePhoto.caption
+                  ? `<p class="photo-caption">${escapeHtml(activePhoto.caption)}</p>`
+                  : ''
+              }
+              ${
+                photos.length > 1
+                  ? `
+                <div class="photo-thumbs">
+                  ${photos
+                    .map(
+                      (photo, index) => `
+                    <button
+                      type="button"
+                      class="photo-thumb ${index === photoIndex ? 'is-active' : ''}"
+                      data-action="select-photo"
+                      data-copy-id="${escapeHtml(activeCopy.id)}"
+                      data-index="${index}"
+                    >
+                      <img src="${photo.src}" alt="${escapeHtml(photo.caption ?? `Photo ${index + 1}`)}" />
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
               `
-                )
-                .join('')}
+                  : ''
+              }
             </div>
-          `
-              : ''
-          }
-        </div>
 
-        <div class="detail-info">
-          <div class="ownership-plaque ownership-plaque-${activeCopy.ownership}" style="--plat-accent: ${meta.accent}">
-            <div class="plaque-badge">
-              ${activeCopy.ownership === 'physical' ? '● PHYSICAL ARTIFACT' : '◇ DIGITAL LICENSE ONLY'}
+            <div class="detail-info">
+              <div class="ownership-plaque ownership-plaque-${activeCopy.ownership}" style="--plat-accent: ${meta.accent}">
+                <div class="plaque-badge">
+                  ${activeCopy.ownership === 'physical' ? '● PHYSICAL ARTIFACT' : '◇ DIGITAL LICENSE ONLY'}
+                </div>
+                ${activeCopy.note ? `<p class="plaque-note">${escapeHtml(activeCopy.note)}</p>` : ''}
+              </div>
+
+              ${
+                title.description
+                  ? `
+                <div class="detail-section">
+                  <h3>ABOUT THE GAME</h3>
+                  <p>${escapeHtml(title.description)}</p>
+                </div>
+              `
+                  : ''
+              }
+
+              ${
+                title.thoughts
+                  ? `
+                <div class="detail-section thoughts-box">
+                  <h3>MY FEELINGS</h3>
+                  <p>“${escapeHtml(title.thoughts)}”</p>
+                </div>
+              `
+                  : ''
+              }
             </div>
-            ${activeCopy.note ? `<p class="plaque-note">${escapeHtml(activeCopy.note)}</p>` : ''}
           </div>
-
-          ${
-            title.description
-              ? `
-            <div class="detail-section">
-              <h3>ABOUT THE GAME</h3>
-              <p>${escapeHtml(title.description)}</p>
-            </div>
-          `
-              : ''
-          }
-
-          ${
-            title.thoughts
-              ? `
-            <div class="detail-section thoughts-box">
-              <h3>MY FEELINGS</h3>
-              <p>“${escapeHtml(title.thoughts)}”</p>
-            </div>
-          `
-              : ''
-          }
-        </div>
+        </article>
       </div>
-    </article>
+    </div>
   `;
 }

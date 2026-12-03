@@ -7,8 +7,6 @@ interface HistoryState {
   slug?: string;
 }
 
-const MOBILE_BREAKPOINT_PX = 960;
-
 export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): void {
   const state: MuseumUiState = {
     platform: 'ALL',
@@ -20,7 +18,12 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
     flippedBySlug: {},
   };
 
-  let savedShelfScrollY = 0;
+  function syncBodyLock(): void {
+    const hasValidSelection = Boolean(
+      state.selectedSlug && titles.some((t) => t.slug === state.selectedSlug)
+    );
+    document.body.classList.toggle('has-open-detail', hasValidSelection);
+  }
 
   function render(): void {
     const active = document.activeElement as HTMLInputElement | null;
@@ -29,6 +32,7 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
     const selEnd = isSearchFocused ? active.selectionEnd : null;
 
     root.innerHTML = renderMuseum(titles, state);
+    syncBodyLock();
 
     if (isSearchFocused) {
       const nextSearch = root.querySelector<HTMLInputElement>('[data-action="search"]');
@@ -42,13 +46,8 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
   }
 
   function openTitle(slug: string): void {
-    const isMobile = window.innerWidth < MOBILE_BREAKPOINT_PX;
-    if (!state.selectedSlug) {
-      savedShelfScrollY = window.scrollY;
-    }
-
     const hash = formatTitleHash(slug);
-    if (isMobile && !state.selectedSlug) {
+    if (!state.selectedSlug) {
       window.history.pushState({ fromShelf: true, slug } satisfies HistoryState, '', hash);
     } else {
       window.history.replaceState(window.history.state, '', hash);
@@ -56,10 +55,6 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
 
     state.selectedSlug = slug;
     render();
-
-    if (isMobile) {
-      window.scrollTo(0, 0);
-    }
   }
 
   function closeToShelf(): void {
@@ -73,10 +68,6 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
     window.history.replaceState(null, '', baseUrl);
     state.selectedSlug = null;
     render();
-
-    if (window.innerWidth < MOBILE_BREAKPOINT_PX) {
-      window.scrollTo(0, savedShelfScrollY);
-    }
   }
 
   root.addEventListener('click', (event) => {
@@ -84,7 +75,12 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
     const actionEl = target.closest<HTMLElement>('[data-action]');
     if (!actionEl) return;
 
-    switch (actionEl.dataset.action) {
+    const action = actionEl.dataset.action;
+    if (action === 'go-back' && target.closest('[data-stop-propagation="true"]') && actionEl !== target) {
+      return;
+    }
+
+    switch (action) {
       case 'set-platform':
         state.platform = (actionEl.dataset.value as Platform | 'ALL') ?? 'ALL';
         render();
@@ -139,17 +135,12 @@ export function mountMuseumApp(root: HTMLElement, titles: readonly Title[]): voi
   });
 
   window.addEventListener('popstate', () => {
-    const nextSlug = parseTitleHash(window.location.hash);
-    const wasSelected = Boolean(state.selectedSlug);
-    state.selectedSlug = nextSlug;
+    state.selectedSlug = parseTitleHash(window.location.hash);
     render();
-    if (wasSelected && !nextSlug && window.innerWidth < MOBILE_BREAKPOINT_PX) {
-      window.scrollTo(0, savedShelfScrollY);
-    }
   });
 
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && state.selectedSlug && window.innerWidth < MOBILE_BREAKPOINT_PX) {
+    if (event.key === 'Escape' && state.selectedSlug) {
       closeToShelf();
     }
   });

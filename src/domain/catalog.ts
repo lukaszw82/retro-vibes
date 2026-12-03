@@ -1,4 +1,4 @@
-import { PLATFORM_ORDER, type Copy, type Ownership, type Platform, type Title } from './types';
+import { PRIORITY_PLATFORMS, type Copy, type Ownership, type Platform, type Title } from './types';
 
 export interface CatalogFilter {
   platform: Platform | 'ALL';
@@ -71,7 +71,14 @@ export function getOwnedPlatforms(titles: readonly Title[]): Platform[] {
       owned.add(copy.platform);
     }
   }
-  return PLATFORM_ORDER.filter((platform) => owned.has(platform));
+
+  const priority = PRIORITY_PLATFORMS.filter((platform) => owned.has(platform));
+  const prioritySet = new Set<Platform>(priority);
+  const remaining = Array.from(owned)
+    .filter((platform) => !prioritySet.has(platform))
+    .sort((a, b) => a.localeCompare(b));
+
+  return [...priority, ...remaining];
 }
 
 export function getCollectionStats(titles: readonly Title[]): CollectionStats {

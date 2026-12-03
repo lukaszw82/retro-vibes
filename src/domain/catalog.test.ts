@@ -92,12 +92,34 @@ describe('resolveActiveCopy', () => {
 });
 
 describe('getOwnedPlatforms and getCollectionStats', () => {
-  it('lists distinct owned platforms in chronological hardware order', () => {
-    expect(getOwnedPlatforms(FIXTURE_TITLES)).toEqual([
-      'Commodore 64',
-      'PlayStation 4',
+  it('lists priority platforms (Switch 2, Switch, PS5, PS4) first, then the rest alphabetically', () => {
+    const orderedFixture: Title[] = [
+      ...FIXTURE_TITLES,
+      {
+        slug: 'mp4',
+        name: 'Metroid Prime 4',
+        copies: [{ id: 'mp4-sw2', platform: 'Nintendo Switch 2', ownership: 'physical' }],
+      },
+      {
+        slug: 'halo',
+        name: 'Halo',
+        copies: [{ id: 'halo-xb', platform: 'Xbox', ownership: 'physical' }],
+      },
+      {
+        slug: 'mk',
+        name: 'Mortal Kombat',
+        copies: [{ id: 'mk-ps3', platform: 'PlayStation 3', ownership: 'physical' }],
+      },
+    ];
+
+    expect(getOwnedPlatforms(orderedFixture)).toEqual([
+      'Nintendo Switch 2',
       'Nintendo Switch',
       'PlayStation 5',
+      'PlayStation 4',
+      'Commodore 64',
+      'PlayStation 3',
+      'Xbox',
     ]);
   });
 

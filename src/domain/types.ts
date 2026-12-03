@@ -40,17 +40,11 @@ export interface PlatformMeta {
   era: string;
 }
 
-export const PLATFORM_ORDER: readonly Platform[] = [
-  'Commodore 64',
-  'Xbox',
-  'PlayStation 3',
-  'Xbox 360',
-  'PlayStation 4',
-  'Xbox One',
+export const PRIORITY_PLATFORMS: readonly Platform[] = [
+  'Nintendo Switch 2',
   'Nintendo Switch',
   'PlayStation 5',
-  'Xbox Series X|S',
-  'Nintendo Switch 2',
+  'PlayStation 4',
 ];
 
 export const PLATFORM_META: Record<Platform, PlatformMeta> = {
